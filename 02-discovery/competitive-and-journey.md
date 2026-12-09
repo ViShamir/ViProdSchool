@@ -11,4 +11,4 @@
 
 
 BUG-2044) - Reassignments take 8–15 minutes to reach the driver app, and there is no push notification on route change.
-- **Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):** _(not filled in)_
+- **Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):** 02-discovery/journey-map.html
