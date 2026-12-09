@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Customer Journey Map - Frontline Coordinator</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #17324d; background: #eef3f6; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px; }
+    main { max-width: 1440px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.4rem, 3vw, 2rem); }
+    p { margin: 0 0 18px; color: #53677b; line-height: 1.5; }
+    .map { overflow-x: auto; background: white; border-radius: 14px; box-shadow: 0 8px 28px #17324d18; }
+    .map svg { display: block; width: 100%; height: auto; min-width: 900px; }
+    @media (max-width: 640px) { body { padding: 12px; } }
+    @media print { body { padding: 0; background: white; } .map { box-shadow: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Customer Journey Map — Frontline Coordinator</h1>
+    <p>Fleet dispatcher journey for a route reassignment mid-shift. The map contrasts current pain points with the intended future experience.</p>
+    <div class="map">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" role="img" aria-labelledby="title desc">
+  <title id="title">Customer Journey Map for a Frontline Coordinator</title>
+  <desc id="desc">A four-stage map of a fleet dispatcher's route reassignment journey, showing actions, touchpoints, current pain points, future experience, research evidence, and contrasting confidence curves.</desc>
+  <defs>
+    <style>
+      .title { font: 700 30px Arial, sans-serif; fill: #17324d; }
+      .subtitle { font: 14px Arial, sans-serif; fill: #53677b; }
+      .stage { font: 700 16px Arial, sans-serif; fill: #fff; }
+      .rail { font: 700 12px Arial, sans-serif; fill: #fff; letter-spacing: .5px; }
+      .body { font: 13px Arial, sans-serif; fill: #27394b; }
+      .small { font: 11px Arial, sans-serif; fill: #627487; }
+      .chip { font: 12px Arial, sans-serif; fill: #24445f; }
+      .label { font: 700 11px Arial, sans-serif; fill: #627487; letter-spacing: .7px; }
+      .current { font: 700 11px Arial, sans-serif; fill: #b94f4a; }
+      .target { font: 700 11px Arial, sans-serif; fill: #087c86; }
+      .card { fill: #fff; stroke: #dce5eb; stroke-width: 1; }
+      .lane { fill: #f5f8fa; stroke: #e4ebf0; stroke-width: 1; }
+      .railbox { fill: #123b68; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="940" rx="18" fill="#eef3f6"/>
+  <rect x="15" y="15" width="1370" height="910" rx="15" fill="#fff" stroke="#d7e0e6" stroke-width="2"/>
+
+  <text x="42" y="58" class="title">Customer Journey Map</text>
+  <text x="42" y="83" class="subtitle">FRONTLINE COORDINATOR  ·  ROUTE REASSIGNMENT MID-SHIFT</text>
+
+  <rect x="1015" y="34" width="335" height="47" rx="12" fill="#e9f7f8"/>
+  <text x="1032" y="53" class="label" fill="#087c86">PERSONA GOAL</text>
+  <text x="1032" y="70" class="chip">Keep drivers on the right routes</text>
+
+  <!-- Stage headers -->
+  <rect x="215" y="108" width="282" height="53" rx="10" fill="#087c86"/>
+  <rect x="505" y="108" width="282" height="53" rx="10" fill="#087c86"/>
+  <rect x="795" y="108" width="282" height="53" rx="10" fill="#087c86"/>
+  <rect x="1085" y="108" width="282" height="53" rx="10" fill="#087c86"/>
+  <text x="232" y="140" class="stage">1  Spot the change</text>
+  <text x="522" y="140" class="stage">2  Reassign the route</text>
+  <text x="812" y="140" class="stage">3  Confirm receipt</text>
+  <text x="1102" y="140" class="stage">4  Monitor progress</text>
+
+  <!-- Action lane -->
+  <rect x="30" y="169" width="170" height="75" rx="9" class="railbox"/>
+  <text x="48" y="201" class="rail">DISPATCHER</text><text x="48" y="219" class="rail">ACTION</text>
+  <rect x="215" y="169" width="282" height="75" rx="9" class="card"/>
+  <rect x="505" y="169" width="282" height="75" rx="9" class="card"/>
+  <rect x="795" y="169" width="282" height="75" rx="9" class="card"/>
+  <rect x="1085" y="169" width="282" height="75" rx="9" class="card"/>
+  <text x="232" y="199" class="body"><tspan x="232">Identify the route and</tspan><tspan x="232" dy="19">driver affected.</tspan></text>
+  <text x="522" y="199" class="body"><tspan x="522">Change the driver's route</tspan><tspan x="522" dy="19">in the app.</tspan></text>
+  <text x="812" y="199" class="body"><tspan x="812">Check that the driver</tspan><tspan x="812" dy="19">received the update.</tspan></text>
+  <text x="1102" y="199" class="body"><tspan x="1102">Track the revised route</tspan><tspan x="1102" dy="19">and delivery status.</tspan></text>
+
+  <!-- Touchpoint lane -->
+  <rect x="30" y="252" width="170" height="57" rx="9" class="railbox"/>
+  <text x="48" y="286" class="rail">TOUCHPOINTS</text>
+  <rect x="215" y="252" width="282" height="57" rx="9" fill="#eef8fb" stroke="#dcecf1"/>
+  <rect x="505" y="252" width="282" height="57" rx="9" fill="#eef8fb" stroke="#dcecf1"/>
+  <rect x="795" y="252" width="282" height="57" rx="9" fill="#eef8fb" stroke="#dcecf1"/>
+  <rect x="1085" y="252" width="282" height="57" rx="9" fill="#eef8fb" stroke="#dcecf1"/>
+  <text x="232" y="286" class="body">Dispatch dashboard</text>
+  <text x="522" y="286" class="body">Route assignment workflow</text>
+  <text x="812" y="286" class="body">Driver app · WhatsApp today</text>
+  <text x="1102" y="286" class="body">Dispatch dashboard</text>
+
+  <!-- Experience curve lane -->
+  <rect x="30" y="317" width="170" height="207" rx="9" class="railbox"/>
+  <text x="48" y="363" class="rail">EXPERIENCE</text>
+  <text x="48" y="381" class="rail">PATH</text>
+  <text x="48" y="415" class="small" fill="#d7e8f3">Current and</text>
+  <text x="48" y="432" class="small" fill="#d7e8f3">target confidence</text>
+  <rect x="215" y="317" width="1152" height="207" rx="9" class="lane"/>
+  <text x="235" y="341" class="small">MORE CONFIDENT</text>
+  <text x="235" y="509" class="small">LESS CONFIDENT</text>
+  <line x1="345" y1="348" x2="1340" y2="348" stroke="#e1e8ed"/>
+  <line x1="345" y1="495" x2="1340" y2="495" stroke="#e1e8ed"/>
+  <!-- Current experience: confidence declines as dispatcher loses certainty -->
+  <path d="M 355 435 C 450 438, 540 460, 645 466 S 835 482, 935 480 S 1130 493, 1225 493"
+        fill="none" stroke="#c65b55" stroke-width="4" stroke-linecap="round"/>
+  <!-- Intended future experience -->
+  <path d="M 355 458 C 450 450, 545 421, 645 416 S 835 390, 935 388 S 1130 365, 1225 362"
+        fill="none" stroke="#07848c" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round"/>
+  <g fill="#c65b55" stroke="#fff" stroke-width="3">
+    <circle cx="355" cy="435" r="7"/><circle cx="645" cy="466" r="7"/><circle cx="935" cy="480" r="7"/><circle cx="1225" cy="493" r="7"/>
+  </g>
+  <g fill="#07848c" stroke="#fff" stroke-width="3">
+    <circle cx="355" cy="458" r="7"/><circle cx="645" cy="416" r="7"/><circle cx="935" cy="388" r="7"/><circle cx="1225" cy="362" r="7"/>
+  </g>
+  <text x="322" y="425" class="current">Concerned</text>
+  <text x="614" y="488" class="current">Uneasy</text>
+  <text x="895" y="502" class="current">Uncertain</text>
+  <text x="1192" y="515" class="current">Low trust</text>
+  <text x="322" y="480" class="target">Oriented</text>
+  <text x="604" y="405" class="target">In control</text>
+  <text x="894" y="377" class="target">Reassured</text>
+  <text x="1192" y="351" class="target">Confident</text>
+  <line x1="1040" y1="334" x2="1070" y2="334" stroke="#c65b55" stroke-width="4"/>
+  <text x="1078" y="338" class="small">Today</text>
+  <line x1="1140" y1="334" x2="1170" y2="334" stroke="#07848c" stroke-width="4" stroke-dasharray="7 5"/>
+  <text x="1178" y="338" class="small">Future</text>
+
+  <!-- Current pain lane -->
+  <rect x="30" y="532" width="170" height="107" rx="9" class="railbox"/>
+  <text x="48" y="578" class="rail">CURRENT</text><text x="48" y="596" class="rail">PAIN</text>
+  <rect x="215" y="532" width="282" height="107" rx="9" fill="#fff6f3" stroke="#f2ddd6"/>
+  <rect x="505" y="532" width="282" height="107" rx="9" fill="#fff6f3" stroke="#f2ddd6"/>
+  <rect x="795" y="532" width="282" height="107" rx="9" fill="#fff6f3" stroke="#f2ddd6"/>
+  <rect x="1085" y="532" width="282" height="107" rx="9" fill="#fff6f3" stroke="#f2ddd6"/>
+  <text x="232" y="561" class="body"><tspan x="232">Driver status can lag</tspan><tspan x="232" dy="19">20–60 minutes; the board</tspan><tspan x="232" dy="19">is hard to trust.</tspan></text>
+  <text x="522" y="561" class="body"><tspan x="522">Reassignments take</tspan><tspan x="522" dy="19">8–15 minutes; no push</tspan><tspan x="522" dy="19">notification is sent.</tspan></text>
+  <text x="812" y="561" class="body"><tspan x="812">Dispatcher relies on a</tspan><tspan x="812" dy="19">WhatsApp group as the</tspan><tspan x="812" dy="19">"real system."</tspan></text>
+  <text x="1102" y="561" class="body"><tspan x="1102">Stale status obscures</tspan><tspan x="1102" dy="19">whether the new plan is</tspan><tspan x="1102" dy="19">being followed.</tspan></text>
+
+  <!-- Future state lane -->
+  <rect x="30" y="647" width="170" height="107" rx="9" class="railbox"/>
+  <text x="48" y="690" class="rail">FUTURE</text><text x="48" y="708" class="rail">EXPERIENCE</text>
+  <rect x="215" y="647" width="282" height="107" rx="9" fill="#eff9f7" stroke="#d8eee8"/>
+  <rect x="505" y="647" width="282" height="107" rx="9" fill="#eff9f7" stroke="#d8eee8"/>
+  <rect x="795" y="647" width="282" height="107" rx="9" fill="#eff9f7" stroke="#d8eee8"/>
+  <rect x="1085" y="647" width="282" height="107" rx="9" fill="#eff9f7" stroke="#d8eee8"/>
+  <text x="232" y="678" class="body"><tspan x="232">See current routes and</tspan><tspan x="232" dy="19">exceptions in a focused</tspan><tspan x="232" dy="19">live view.</tspan></text>
+  <text x="522" y="678" class="body"><tspan x="522">Send route changes</tspan><tspan x="522" dy="19">promptly through one</tspan><tspan x="522" dy="19">simple workflow.</tspan></text>
+  <text x="812" y="678" class="body"><tspan x="812">See driver acknowledgment</tspan><tspan x="812" dy="19">in-app; stop duplicating</tspan><tspan x="812" dy="19">updates in WhatsApp.</tspan></text>
+  <text x="1102" y="678" class="body"><tspan x="1102">Follow timely route and</tspan><tspan x="1102" dy="19">delivery progress in one</tspan><tspan x="1102" dy="19">trusted view.</tspan></text>
+
+  <!-- Research evidence lane -->
+  <rect x="30" y="762" width="170" height="55" rx="9" class="railbox"/>
+  <text x="48" y="795" class="rail">EVIDENCE</text>
+  <rect x="215" y="762" width="282" height="55" rx="9" class="card"/>
+  <rect x="505" y="762" width="282" height="55" rx="9" class="card"/>
+  <rect x="795" y="762" width="282" height="55" rx="9" class="card"/>
+  <rect x="1085" y="762" width="282" height="55" rx="9" class="card"/>
+  <text x="232" y="795" class="small">UXR-09 · BUG-2072</text>
+  <text x="522" y="795" class="small">UXR-02 · BUG-2044</text>
+  <text x="812" y="795" class="small">UXR-02</text>
+  <text x="1102" y="795" class="small">UXR-09 · BUG-2072</text>
+
+  <text x="31" y="860" class="small">TARGET: reclaim operational simplicity with dependable route changes and timely dispatch visibility.</text>
+  <text x="31" y="882" class="small">Emotional curve is a qualitative synthesis of the research, not a measured score.</text>
+</svg>
+
+    </div>
+    <p style="margin-top: 14px">Research evidence: UXR-02, UXR-09, BUG-2044, BUG-2072. The emotional curve is a qualitative synthesis, not a measured score.</p>
+  </main>
+</body>
+</html>
