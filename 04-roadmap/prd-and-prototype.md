@@ -8,7 +8,9 @@ Directly addresses missing route-change notifications.
 - **Show the authoritative, latest route when the driver opens the alert**, not stale route details from an outdated notification.
 - **Record when the updated assignment reaches the driver app** so the primary metric can be measured.
 - **Handle temporary delivery failures with retry or a visible failure state**; don’t silently treat an undelivered alert as received.
-- **What I demoted from Must → Should/Won’t, and why:** ### SHOULD HAVE
+- **What I demoted from Must → Should/Won’t, and why:
+
+### SHOULD HAVE
 
 
 - Show an acknowledgment that the driver has seen the update.
