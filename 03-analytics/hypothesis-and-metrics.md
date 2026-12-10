@@ -1,12 +1,12 @@
 # Hypothesis & Success Metrics (Module 3)
 
 ## Pre-work · Hypothesis check
-- **Role , who you are solving for (from M2):** _(not filled in)_
-- **Goal , what this user is ultimately trying to achieve:** _(not filled in)_
-- **Friction / moment of misery , the specific pain blocking their goal:** _(not filled in)_
-- **Current workaround , the external tool or manual process they rely on (M2):** _(not filled in)_
-- **Problem Hook , your one-sentence framing of the business crisis (M1):** _(not filled in)_
-- **Value Proposition , the outcome your initiative promised to deliver (M1):** _(not filled in)_
+- **Role , who you are solving for (from M2):** Frontline Coordinator
+- **Goal , what this user is ultimately trying to achieve:** Keep drivers on the right routes and respond quickly when plans change.
+- **Friction / moment of misery , the specific pain blocking their goal:** Route reassignments reach drivers 8–15 minutes late, so drivers may head in the wrong direction.
+- **Current workaround , the external tool or manual process they rely on (M2):** Coordinators use a WhatsApp group to communicate route changes.
+- **Problem Hook , your one-sentence framing of the business crisis (M1):** Frontline coordinators struggle with a complex, unreliable product, undermining trust and putting adoption and customer renewals at risk.
+- **Value Proposition , the outcome your initiative promised to deliver (M1):** Keep deliveries moving with dependable routes, simple driver workflows, and timely dispatch visibility—even when conditions change.
 
 ## Read your data snapshots
 - **Does the funnel data confirm your M2 friction point, or does it tell a different story? Note where the numbers align with the qualitative pain you found and where they diverge.:** _(not filled in)_
