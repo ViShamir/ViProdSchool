@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>RouteLogic Velocity — Route update prototype</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #68778c;
+      --line: #e4e9f0;
+      --canvas: #f5f7fb;
+      --white: #fff;
+      --blue: #365ee8;
+      --blue-dark: #2448c6;
+      --blue-soft: #eef2ff;
+      --teal: #087f82;
+      --green: #16835d;
+      --green-soft: #e8f7f0;
+      --amber: #9a5b08;
+      --amber-soft: #fff5df;
+      --red: #b63838;
+      --red-soft: #fff0ef;
+      --shadow: 0 14px 40px rgb(23 36 59 / 7%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 14px; line-height: 1.45; }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid #9db1ff;
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      height: 66px;
+      padding: 0 max(24px, calc((100% - 1240px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      color: white; background: var(--blue); border-radius: 10px;
+      font-size: 14px; font-weight: 850;
+    }
+    .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .demo-pill, .profile {
+      padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px;
+      background: #fff; color: var(--muted); font-size: 12px; font-weight: 650;
+    }
+    .demo-pill { display: flex; align-items: center; gap: 7px; color: #654aa2; background: #f5f1ff; border-color: #e8ddff; }
+    .demo-pill i { width: 7px; height: 7px; border-radius: 99px; background: #8d68d3; }
+    .profile { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+    .avatar {
+      display: inline-grid; place-items: center; flex: 0 0 auto;
+      width: 30px; height: 30px; border-radius: 50%; color: #3348a3;
+      background: #e6eaff; font-size: 11px; font-weight: 800;
+    }
+
+    main { max-width: 1240px; margin: auto; padding: 34px 24px 56px; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-bottom: 23px; }
+    .eyebrow { color: var(--blue); text-transform: uppercase; letter-spacing: .13em; font-size: 10px; font-weight: 850; }
+    h1 { margin: 7px 0 6px; font-size: clamp(26px, 3vw, 35px); letter-spacing: -.045em; line-height: 1.1; }
+    .intro p { max-width: 650px; margin: 0; color: var(--muted); font-size: 14px; }
+    .goal-tag { padding: 9px 13px; border: 1px solid #dfe5ff; border-radius: 10px; color: #3e54aa; background: #f0f3ff; font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; margin-bottom: 20px; }
+    .metric {
+      min-height: 76px; padding: 14px 17px; display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--white);
+    }
+    .metric-label { color: var(--muted); font-size: 11px; font-weight: 700; }
+    .metric-value { margin-top: 3px; font-size: 20px; letter-spacing: -.03em; font-weight: 800; }
+    .metric-note { color: var(--muted); font-size: 10px; text-align: right; }
+    .metric-note.good { color: var(--green); }
+    .metric-note.guard { color: #6750a4; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr); gap: 18px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--white); box-shadow: var(--shadow); overflow: hidden; }
+    .panel-head { padding: 18px 20px 15px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); }
+    .panel-head h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .role-tag { padding: 5px 8px; border-radius: 6px; color: #58708b; background: #f1f5f9; font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+    .panel-body { padding: 19px 20px 20px; }
+
+    .route-summary { padding: 15px; border: 1px solid #e6eaf2; border-radius: 11px; background: #fbfcfe; }
+    .route-top { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+    .route-title { font-weight: 800; font-size: 14px; }
+    .route-id { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .route-stops { padding: 5px 8px; border-radius: 7px; color: #51627b; background: #eef2f7; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .stop-line { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #42536a; font-size: 11px; }
+    .stop-line .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+    .stop-line .line { width: 35px; border-top: 1px dashed #b6c1d0; }
+    .stop-line .dot.end { background: #46a587; }
+
+    .section-label { margin: 19px 0 9px; color: #53647b; font-size: 10px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field label { color: #46566b; font-size: 11px; font-weight: 700; }
+    select {
+      width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #d8e0ea;
+      border-radius: 8px; color: var(--ink); background: white;
+    }
+    .plan-detail { margin-top: 9px; padding: 10px 11px; border-radius: 8px; color: #596a80; background: #f6f8fb; font-size: 11px; }
+    .primary {
+      min-height: 43px; padding: 10px 15px; border: 0; border-radius: 8px;
+      color: white; background: var(--blue); font-size: 12px; font-weight: 750;
+      transition: background .15s, transform .15s;
+    }
+    .primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .primary:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+    .send-row { display: flex; align-items: center; gap: 11px; margin-top: 14px; }
+    .helper { color: var(--muted); font-size: 10px; }
+
+    .status-card { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .status-head { padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; background: #fafbfd; border-bottom: 1px solid var(--line); }
+    .status-head strong { font-size: 11px; }
+    .status-head span { color: var(--muted); font-size: 10px; }
+    .status-content { padding: 13px; }
+    .status-main { display: flex; align-items: center; gap: 9px; font-size: 12px; font-weight: 750; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #93a2b5; }
+    .status-main.received .status-dot { background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+    .status-main.pending .status-dot, .status-main.sending .status-dot { background: #e2a235; box-shadow: 0 0 0 3px var(--amber-soft); }
+    .status-main.failed .status-dot { background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+    .status-detail { margin: 5px 0 0 17px; color: var(--muted); font-size: 10px; }
+    .status-actions { display: flex; align-items: center; gap: 8px; margin: 11px 0 0 17px; }
+    .text-button { padding: 0; border: 0; color: var(--blue); background: none; font-size: 10px; font-weight: 750; }
+    .text-button:hover { text-decoration: underline; }
+    .text-button:disabled { color: #8b97a8; cursor: not-allowed; text-decoration: none; }
+
+    .sim-controls { margin-top: 14px; padding: 13px; border: 1px dashed #d5dce7; border-radius: 10px; background: #fcfdff; }
+    .sim-title { margin-bottom: 9px; color: #66758a; font-size: 9px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+    .switch-row { display: flex; flex-wrap: wrap; gap: 15px; }
+    .switch-label { display: flex; align-items: center; gap: 7px; color: #4a5b71; font-size: 10px; font-weight: 650; cursor: pointer; }
+    .switch-label input { accent-color: var(--blue); }
+
+    .driver-panel { background: #f9fbfe; }
+    .driver-head { background: #fff; }
+    .driver-select { width: auto; min-height: 34px; max-width: 155px; padding: 6px 9px; font-size: 11px; }
+    .phone-wrap { padding: 19px; }
+    .phone {
+      max-width: 420px; min-height: 545px; margin: auto; padding: 0 15px 15px;
+      border: 1px solid #dce3ed; border-radius: 23px; background: #fff;
+      box-shadow: 0 10px 30px rgb(27 43 70 / 8%);
+    }
+    .phone-notch { width: 84px; height: 16px; margin: 0 auto 5px; border-radius: 0 0 12px 12px; background: #202c41; }
+    .phone-status { display: flex; justify-content: space-between; padding: 2px 3px 9px; color: #536176; font-size: 9px; font-weight: 800; }
+    .appbar { display: flex; align-items: center; justify-content: space-between; padding: 7px 2px 13px; }
+    .app-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+    .app-icon { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 8px; color: white; background: var(--blue); font-size: 11px; font-weight: 850; }
+    .bell { position: relative; width: 31px; height: 31px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 9px; background: white; color: #3c4d64; }
+    .bell-count { position: absolute; top: -5px; right: -5px; width: 15px; height: 15px; display: grid; place-items: center; border: 2px solid white; border-radius: 50%; color: white; background: var(--blue); font-size: 8px; font-weight: 800; }
+    .greeting { margin: 0 0 11px; font-size: 18px; letter-spacing: -.03em; }
+    .alert-card { padding: 12px; border: 1px solid #dce5ff; border-radius: 11px; background: #f2f5ff; }
+    .alert-top { display: flex; align-items: center; gap: 8px; }
+    .alert-symbol { width: 25px; height: 25px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 8px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 800; }
+    .alert-heading { font-size: 11px; font-weight: 800; }
+    .alert-time { margin-left: auto; color: #74829a; font-size: 9px; }
+    .alert-card p { margin: 8px 0 10px 33px; color: #4a5b72; font-size: 10px; line-height: 1.45; }
+    .alert-open { display: block; margin-left: 33px; padding: 0; border: 0; color: var(--blue); background: transparent; font-size: 10px; font-weight: 800; }
+    .alert-open:hover { text-decoration: underline; }
+    .subheading { display: flex; align-items: center; justify-content: space-between; margin: 17px 0 8px; font-size: 11px; font-weight: 800; }
+    .subheading span { color: var(--muted); font-size: 9px; font-weight: 600; }
+    .current-route {
+      padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: white;
+    }
+    .current-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .current-label strong { color: var(--green); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+    .version { color: #738198; font-size: 9px; font-weight: 700; }
+    .current-route h3 { margin: 7px 0 3px; font-size: 14px; letter-spacing: -.02em; }
+    .current-route .sub { margin: 0; color: var(--muted); font-size: 10px; }
+    .route-detail {
+      display: flex; gap: 9px; align-items: start; margin-top: 12px; padding: 9px;
+      border-radius: 8px; color: #465870; background: #f7f9fc; font-size: 10px;
+    }
+    .route-detail .pin { color: var(--blue); font-weight: 900; }
+    .route-stats { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; color: #64748a; font-size: 9px; }
+    .route-stats b { color: #263750; }
+    .history { display: grid; gap: 6px; max-height: 130px; overflow-y: auto; }
+    .history-item {
+      display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 9px;
+      min-width: 0; border: 1px solid var(--line); border-radius: 8px; color: #44546a; background: white; text-align: left;
+    }
+    .history-item:hover { border-color: #b9c8ff; background: #fbfcff; }
+    .history-item.active { border-color: #aabaff; background: #f5f7ff; }
+    .history-item .mini-icon { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: var(--blue); background: var(--blue-soft); font-size: 10px; font-weight: 800; }
+    .history-copy { min-width: 0; flex: 1; }
+    .history-copy b { display: block; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .history-copy small { color: var(--muted); font-size: 8px; }
+    .history-status { font-size: 8px; font-weight: 800; }
+    .history-status.received { color: var(--green); }
+    .history-status.pending, .history-status.sending { color: var(--amber); }
+    .history-status.failed { color: var(--red); }
+    .empty-history { padding: 12px; border: 1px dashed #d8e0e9; border-radius: 8px; color: var(--muted); text-align: center; font-size: 10px; }
+    .notice { margin-top: 9px; padding: 8px 10px; border-radius: 8px; font-size: 9px; }
+    .notice.info { color: #435b93; background: #eef3ff; }
+    .notice.warning { color: var(--amber); background: var(--amber-soft); }
+    .notice.error { color: var(--red); background: var(--red-soft); }
+    .notice.success { color: var(--green); background: var(--green-soft); }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 5; max-width: min(390px, calc(100vw - 32px));
+      padding: 12px 15px; border: 1px solid #d8e0ea; border-radius: 10px;
+      color: var(--ink); background: white; box-shadow: 0 10px 32px rgb(23 36 59 / 18%);
+      font-size: 12px; font-weight: 650;
+    }
+    .toast[hidden] { display: none; }
+    .footer-note { margin: 18px 2px 0; color: #8491a3; text-align: center; font-size: 10px; }
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .driver-panel { max-width: none; }
+      .phone { max-width: 460px; }
+    }
+    @media (max-width: 620px) {
+      .topbar { height: 58px; padding: 0 15px; }
+      .profile span:last-child { display: none; }
+      main { padding: 24px 14px 38px; }
+      .intro { display: block; }
+      .goal-tag { display: inline-block; margin-top: 13px; white-space: normal; }
+      .metrics { grid-template-columns: 1fr; gap: 8px; }
+      .metric { min-height: 64px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .panel-head, .panel-body { padding-right: 15px; padding-left: 15px; }
+      .phone-wrap { padding: 12px; }
+      .phone { padding: 0 11px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">R</div>
+      <div>RouteLogic <small>VELOCITY</small></div>
+    </div>
+    <div class="top-actions">
+      <div class="demo-pill"><i></i> Interactive prototype</div>
+      <div class="profile"><span class="avatar">JD</span><span>Jordan Davis</span></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Dispatch · Route changes</div>
+        <h1>Route updates, without the guesswork.</h1>
+        <p>Reassign once. Drivers see the latest route in-app, and dispatch can tell whether the update arrived.</p>
+      </div>
+      <div class="goal-tag">Pilot goal · keep drivers on the right route</div>
+    </section>
+
+    <section class="metrics" aria-label="Pilot metrics">
+      <article class="metric">
+        <div><div class="metric-label">Updates received within 1 min</div><div class="metric-value" id="receipt-rate">—</div></div>
+        <div class="metric-note">Prototype<br>session</div>
+      </article>
+      <article class="metric">
+        <div><div class="metric-label">Route updates sent</div><div class="metric-value" id="updates-sent">1</div></div>
+        <div class="metric-note" id="received-count">1 received</div>
+      </article>
+      <article class="metric">
+        <div><div class="metric-label">Core Dispatch CSAT guardrail</div><div class="metric-value">4.1 / 5</div></div>
+        <div class="metric-note guard">Baseline</div>
+      </article>
+    </section>
+
+    <section class="workspace" aria-label="Route reassignment workflow">
+      <article class="panel">
+        <header class="panel-head">
+          <div>
+            <h2>Dispatch console</h2>
+            <p>Make a route change and track delivery to the driver app.</p>
+          </div>
+          <span class="role-tag">Coordinator view</span>
+        </header>
+        <div class="panel-body">
+          <div class="route-summary">
+            <div class="route-top">
+              <div>
+                <div class="route-title">Route 18 · North Loop</div>
+                <div class="route-id">RL-018 · Today, 9:00 AM start</div>
+              </div>
+              <span class="route-stops">12 stops</span>
+            </div>
+            <div class="stop-line" aria-label="Route starts at Central Depot and ends at Lakeview">
+              <span class="dot"></span><span>Central Depot</span><span class="line"></span>
+              <span class="dot end"></span><span>Lakeview</span>
+            </div>
+          </div>
+
+          <div class="section-label">Create route update</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="driver-select">Assign driver</label>
+              <select id="driver-select">
+                <option value="maya">Maya Chen · currently assigned</option>
+                <option value="noah">Noah Patel</option>
+                <option value="luis">Luis Romero</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="plan-select">Route update</label>
+              <select id="plan-select">
+                <option value="riverside">Avoid Harbor Road · use Riverside Ave</option>
+                <option value="stop-three">Move stop 3 ahead of stop 2</option>
+                <option value="lakeview">Finish at Lakeview · updated stop order</option>
+              </select>
+            </div>
+          </div>
+          <div class="plan-detail" id="plan-detail">Updated route avoids Harbor Road and follows Riverside Avenue. All 12 stops remain assigned.</div>
+          <div class="send-row">
+            <button type="button" class="primary" id="send-update">Send route update</button>
+            <span class="helper">Creates a new version of Route 18.</span>
+          </div>
+
+          <section class="status-card" aria-live="polite">
+            <div class="status-head">
+              <strong>Latest update status</strong>
+              <span id="latest-version">Route v1</span>
+            </div>
+            <div class="status-content" id="delivery-status"></div>
+          </section>
+
+          <section class="sim-controls" aria-label="Prototype test controls">
+            <div class="sim-title">Demo controls · simulate delivery conditions</div>
+            <div class="switch-row">
+              <label class="switch-label"><input id="online-toggle" type="checkbox" checked> Driver app online</label>
+              <label class="switch-label"><input id="notifications-toggle" type="checkbox" checked> Notifications enabled</label>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <article class="panel driver-panel">
+        <header class="panel-head driver-head">
+          <div>
+            <h2>Driver app preview</h2>
+            <p>See the alert and the route the driver can open.</p>
+          </div>
+          <label>
+            <span class="role-tag">Viewing</span>
+            <select class="driver-select" id="preview-driver" aria-label="Preview driver">
+              <option value="maya">Maya Chen</option>
+              <option value="noah">Noah Patel</option>
+              <option value="luis">Luis Romero</option>
+            </select>
+          </label>
+        </header>
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-status"><span>9:41</span><span id="phone-connectivity">●●●  Wi-Fi</span></div>
+            <div class="appbar">
+              <div class="app-brand"><span class="app-icon">R</span><span>RouteLogic</span></div>
+              <button type="button" class="bell" aria-label="Route notifications">
+                ♧<span class="bell-count" id="alert-count">1</span>
+              </button>
+            </div>
+            <h2 class="greeting" id="driver-greeting">Good morning, Maya</h2>
+            <div id="driver-alert"></div>
+            <div class="subheading">Your route <span id="route-current-label">Current assignment</span></div>
+            <div id="driver-route"></div>
+            <div class="subheading">Recent route alerts <span id="alert-subtitle">Tap an alert to open the route</span></div>
+            <div class="history" id="alert-history"></div>
+            <div id="driver-notice"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+    <p class="footer-note">Prototype only · Route, notification, network, and receipt states are simulated locally. No real push notifications or delivery tracking.</p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      const drivers = {
+        maya: { name: "Maya Chen", first: "Maya", initials: "MC" },
+        noah: { name: "Noah Patel", first: "Noah", initials: "NP" },
+        luis: { name: "Luis Romero", first: "Luis", initials: "LR" }
+      };
+      const plans = {
+        riverside: {
+          title: "Riverside detour",
+          summary: "Avoid Harbor Road · use Riverside Ave",
+          detail: "Updated route avoids Harbor Road and follows Riverside Avenue. All 12 stops remain assigned.",
+          stops: "12 stops",
+          eta: "2 hr 10 min",
+          final: "Lakeview"
+        },
+        "stop-three": {
+          title: "Priority stop order",
+          summary: "Move stop 3 ahead of stop 2",
+          detail: "Updated sequence puts the time-sensitive delivery first. All 12 stops remain assigned.",
+          stops: "12 stops",
+          eta: "2 hr 05 min",
+          final: "Lakeview"
+        },
+        lakeview: {
+          title: "Lakeview finish",
+          summary: "Finish at Lakeview · updated stop order",
+          detail: "The final stop is now Lakeview with an updated order for the remaining deliveries.",
+          stops: "12 stops",
+          eta: "2 hr 15 min",
+          final: "Lakeview"
+        }
+      };
+
+      let assignment = { driverId: "maya", planId: "riverside", version: 1 };
+      let deviceAssignments = {
+        maya: { ...assignment },
+        noah: null,
+        luis: null
+      };
+      let events = [{
+        id: 1,
+        driverId: "maya",
+        version: 1,
+        planId: "riverside",
+        status: "received",
+        createdAt: Date.now() - 180000,
+        receivedAt: Date.now() - 179200,
+        acknowledged: false
+      }];
+      let selectedEventId = 1;
+      let nextEventId = 2;
+      let online = true;
+      let notificationsEnabled = true;
+      let toastTimer;
+
+      const $ = id => document.getElementById(id);
+      const driverSelect = $("driver-select");
+      const planSelect = $("plan-select");
+      const previewDriver = $("preview-driver");
+      const sendButton = $("send-update");
+      const onlineToggle = $("online-toggle");
+      const notificationsToggle = $("notifications-toggle");
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[character]));
+      }
+
+      function formatTime(timestamp) {
+        return new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(timestamp);
+      }
+
+      function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+      }
+
+      function latestEvent() {
+        return events[events.length - 1];
+      }
+
+      function getStatusLabel(status) {
+        return ({ received: "Received", sending: "Sending", pending: "Pending", failed: "Failed" })[status] || status;
+      }
+
+      function renderMetrics() {
+        const completed = events.filter(event => event.status === "received");
+        const withinMinute = completed.filter(event => event.receivedAt - event.createdAt <= 60000).length;
+        $("receipt-rate").textContent = completed.length
+          ? `${Math.round((withinMinute / completed.length) * 100)}%`
+          : "—";
+        $("updates-sent").textContent = events.length;
+        $("received-count").textContent = `${completed.length} received`;
+      }
+
+      function renderDeliveryStatus() {
+        const event = latestEvent();
+        const target = drivers[event.driverId].name;
+        const container = $("delivery-status");
+        const statusText = {
+          received: `Received by ${target}`,
+          sending: `Sending update to ${target}…`,
+          pending: `Pending · ${target}'s app is offline`,
+          failed: `Not delivered · notifications are disabled for ${target}`
+        }[event.status];
+        const detail = event.status === "received"
+          ? `Route v${event.version} · received at ${formatTime(event.receivedAt)} · ${((event.receivedAt - event.createdAt) / 1000).toFixed(1)} sec`
+          : event.status === "pending"
+            ? `Route v${event.version} is not confirmed on the driver app. A manual follow-up may be needed.`
+            : event.status === "failed"
+              ? `Route v${event.version} has not reached the driver app. Turn notifications on, then retry.`
+              : `Route v${event.version} is being delivered. Receipt will be recorded when the app confirms.`;
+        const retryable = event.status === "pending" || event.status === "failed";
+        container.innerHTML = `
+          <div class="status-main ${event.status}"><span class="status-dot"></span>${escapeHtml(statusText)}</div>
+          <div class="status-detail">${escapeHtml(detail)}</div>
+          ${retryable ? `<div class="status-actions"><button class="text-button" type="button" id="retry-update" ${!online || !notificationsEnabled ? "disabled" : ""}>Retry delivery</button><span class="helper">${!online ? "Bring the app online to retry." : !notificationsEnabled ? "Enable notifications to retry." : "Try sending this update again."}</span></div>` : ""}
+        `;
+        $("latest-version").textContent = `Route v${event.version}`;
+        const retry = $("retry-update");
+        if (retry) retry.addEventListener("click", () => attemptDelivery(event.id));
+      }
+
+      function currentViewForDriver(driverId) {
+        const deviceAssignment = deviceAssignments[driverId];
+        const isCurrent = assignment.driverId === driverId &&
+          deviceAssignment?.version === assignment.version;
+        return {
+          assignment: deviceAssignment,
+          isCurrent,
+          assignedToDriver: assignment.driverId === driverId
+        };
+      }
+
+      function renderDriver() {
+        const driverId = previewDriver.value;
+        const driver = drivers[driverId];
+        const driverEvents = events.filter(event => event.driverId === driverId).slice().reverse();
+        $("driver-greeting").textContent = `Good morning, ${driver.first}`;
+        $("phone-connectivity").textContent = online ? "●●●  Wi-Fi" : "○○○  Offline";
+        $("phone-connectivity").style.color = online ? "#536176" : "#b63838";
+        $("alert-count").textContent = driverEvents.length;
+        $("alert-count").style.display = driverEvents.length ? "grid" : "none";
+        const latestForDriver = driverEvents[0];
+        $("driver-alert").innerHTML = latestForDriver
+          ? renderLatestAlert(latestForDriver)
+          : `<div class="empty-history">No route updates yet. When a dispatcher reassigns this route, the alert appears here.</div>`;
+
+        const view = currentViewForDriver(driverId);
+        $("route-current-label").textContent = view.isCurrent ? "Current assignment" : "On this device";
+        $("driver-route").innerHTML = renderRoute(
+          view.assignment, view.isCurrent, view.assignedToDriver, driverId
+        );
+
+        $("alert-history").innerHTML = driverEvents.length
+          ? driverEvents.map(event => `
+            <button class="history-item ${event.id === selectedEventId ? "active" : ""}" type="button" data-event-id="${event.id}">
+              <span class="mini-icon">↻</span>
+              <span class="history-copy">
+                <b>${escapeHtml(plans[event.planId].summary)}</b>
+                <small>Route v${event.version} · ${formatTime(event.createdAt)}</small>
+              </span>
+              <span class="history-status ${event.status}">${escapeHtml(getStatusLabel(event.status))}</span>
+            </button>
+          `).join("")
+          : `<div class="empty-history">No alerts for ${escapeHtml(driver.first)} yet.</div>`;
+        $("alert-history").querySelectorAll("[data-event-id]").forEach(button => {
+          button.addEventListener("click", () => openAlert(Number(button.dataset.eventId)));
+        });
+
+        const selectedEvent = events.find(event => event.id === selectedEventId);
+        let notice = "";
+        if (!online) {
+          notice = `<div class="notice warning">Device is offline. New route updates will remain pending until connection returns.</div>`;
+        } else if (assignment.driverId === driverId &&
+          deviceAssignments[driverId]?.version < assignment.version) {
+          const newest = events.slice().reverse().find(event =>
+            event.driverId === driverId && event.version === assignment.version
+          );
+          const delivery = newest ? getStatusLabel(newest.status).toLowerCase() : "not confirmed";
+          notice = `<div class="notice warning">Route v${assignment.version} is ${escapeHtml(delivery)}. Showing the last route received, v${deviceAssignments[driverId].version}; follow up before the driver proceeds.</div>`;
+        } else if (selectedEvent && selectedEvent.driverId === driverId && selectedEvent.version < assignment.version && assignment.driverId === driverId) {
+          notice = `<div class="notice info">This alert was for route v${selectedEvent.version}. You’re viewing the latest assignment, v${assignment.version}.</div>`;
+        } else if (assignment.driverId !== driverId && deviceAssignments[driverId]) {
+          notice = `<div class="notice warning">Route 18 is now assigned to ${escapeHtml(drivers[assignment.driverId].name)}. Your device may show the last assignment you received.</div>`;
+        }
+        $("driver-notice").innerHTML = notice;
+        $("preview-driver").setAttribute("aria-label", `Preview ${driver.name}'s app`);
+      }
+
+      function renderLatestAlert(event) {
+        const plan = plans[event.planId];
+        const statusText = event.status === "received"
+          ? `Route update received · v${event.version}`
+          : event.status === "sending"
+            ? `Route update arriving · v${event.version}`
+            : event.status === "pending"
+              ? `Route update pending · v${event.version}`
+              : `Route update not delivered · v${event.version}`;
+        return `
+          <div class="alert-card">
+            <div class="alert-top">
+              <span class="alert-symbol">↻</span>
+              <span class="alert-heading">${escapeHtml(statusText)}</span>
+              <span class="alert-time">${formatTime(event.createdAt)}</span>
+            </div>
+            <p>${escapeHtml(plan.summary)}. Tap to check your current route.</p>
+            <button type="button" class="alert-open" data-open-event="${event.id}">Open current route →</button>
+          </div>
+        `;
+      }
+
+      function renderRoute(routeAssignment, isCurrent, assignedToDriver, driverId) {
+        if (!routeAssignment) {
+          return `<div class="empty-history">No route is assigned to ${escapeHtml(drivers[driverId].first)} yet.</div>`;
+        }
+        if (!assignedToDriver) {
+          return `
+            <div class="current-route">
+              <div class="current-label"><strong style="color:#9a5b08">Previous assignment</strong><span class="version">Route v${routeAssignment.version}</span></div>
+              <h3>${escapeHtml(plans[routeAssignment.planId].title)}</h3>
+              <p class="sub">${escapeHtml(plans[routeAssignment.planId].summary)}</p>
+              <div class="route-detail"><span class="pin">↳</span><span>This route is no longer assigned to you. Contact dispatch if you need help.</span></div>
+            </div>`;
+        }
+        const plan = plans[routeAssignment.planId];
+        return `
+          <div class="current-route">
+            <div class="current-label"><strong style="color:${isCurrent ? "var(--green)" : "var(--amber)"}">${isCurrent ? "✓ Active route" : "Last route received"}</strong><span class="version">Route v${routeAssignment.version}</span></div>
+            <h3>${escapeHtml(plan.title)}</h3>
+            <p class="sub">Route 18 · North Loop</p>
+            <div class="route-detail"><span class="pin">↳</span><span>${escapeHtml(plan.summary)}</span></div>
+            <div class="route-stats"><span><b>${escapeHtml(plan.stops)}</b></span><span>Est. <b>${escapeHtml(plan.eta)}</b></span><span>Finish <b>${escapeHtml(plan.final)}</b></span></div>
+          </div>`;
+      }
+
+      function render() {
+        renderMetrics();
+        renderDeliveryStatus();
+        renderDriver();
+        $("plan-detail").textContent = plans[planSelect.value].detail;
+        Array.from(driverSelect.options).forEach(option => {
+          const driver = drivers[option.value];
+          option.textContent = `${driver.name}${assignment.driverId === option.value ? " · currently assigned" : ""}`;
+        });
+      }
+
+      function attemptDelivery(eventId) {
+        const event = events.find(item => item.id === eventId);
+        if (!event || event.status === "received" || event.status === "sending") return;
+        if (!online) {
+          event.status = "pending";
+          showToast("Driver app is offline. The update remains pending.");
+          render();
+          return;
+        }
+        if (!notificationsEnabled) {
+          event.status = "failed";
+          showToast("Notifications are disabled. Delivery is not confirmed.");
+          render();
+          return;
+        }
+        event.status = "sending";
+        render();
+        setTimeout(() => {
+          const currentEvent = events.find(item => item.id === eventId);
+          if (!currentEvent || currentEvent.status !== "sending") return;
+          if (!online) {
+            currentEvent.status = "pending";
+          } else if (!notificationsEnabled) {
+            currentEvent.status = "failed";
+          } else {
+            currentEvent.status = "received";
+            currentEvent.receivedAt = Date.now();
+            if (assignment.driverId === currentEvent.driverId) {
+              deviceAssignments[currentEvent.driverId] = { ...assignment };
+            }
+            showToast(`${drivers[currentEvent.driverId].first} received route v${currentEvent.version}.`);
+          }
+          render();
+        }, 1000);
+      }
+
+      function openAlert(eventId) {
+        const event = events.find(item => item.id === eventId);
+        if (!event) return;
+        selectedEventId = eventId;
+        previewDriver.value = event.driverId;
+        const latestStillAssigned = assignment.driverId === event.driverId;
+        if (online && latestStillAssigned) {
+          deviceAssignments[event.driverId] = { ...assignment };
+          const latestForDriver = events.find(item =>
+            item.driverId === event.driverId && item.version === assignment.version
+          );
+          if (latestForDriver && latestForDriver.status !== "received") {
+            latestForDriver.status = "received";
+            latestForDriver.receivedAt = Date.now();
+          }
+        }
+        if (latestStillAssigned && event.version < assignment.version) {
+          showToast(`That alert is outdated. Showing the latest route, v${assignment.version}.`);
+        } else if (!latestStillAssigned) {
+          showToast(`Route 18 is now assigned to ${drivers[assignment.driverId].name}.`);
+        } else if (event.status === "received") {
+          event.acknowledged = true;
+          showToast("Current route opened.");
+        } else {
+          showToast("This update has not been received yet.");
+        }
+        renderDriver();
+      }
+
+      $("send-update").addEventListener("click", () => {
+        const driverId = driverSelect.value;
+        const planId = planSelect.value;
+        assignment = { driverId, planId, version: assignment.version + 1 };
+        const event = {
+          id: nextEventId++,
+          driverId,
+          version: assignment.version,
+          planId,
+          status: "pending",
+          createdAt: Date.now(),
+          receivedAt: null,
+          acknowledged: false
+        };
+        events.push(event);
+        selectedEventId = event.id;
+        previewDriver.value = driverId;
+        $("send-update").disabled = true;
+        $("send-update").textContent = "Sending update…";
+        render();
+        attemptDelivery(event.id);
+        setTimeout(() => {
+          $("send-update").disabled = false;
+          $("send-update").textContent = "Send route update";
+        }, 350);
+      });
+
+      $("driver-alert").addEventListener("click", event => {
+        const button = event.target.closest("[data-open-event]");
+        if (button) openAlert(Number(button.dataset.openEvent));
+      });
+      planSelect.addEventListener("change", render);
+      previewDriver.addEventListener("change", renderDriver);
+      onlineToggle.addEventListener("change", () => {
+        online = onlineToggle.checked;
+        if (online) {
+          const pending = events.filter(event => event.status === "pending");
+          pending.forEach(event => attemptDelivery(event.id));
+          if (pending.length) showToast("Connection restored. Retrying pending route updates.");
+        } else {
+          showToast("Driver app is offline. New updates will remain pending.");
+        }
+        render();
+      });
+      notificationsToggle.addEventListener("change", () => {
+        notificationsEnabled = notificationsToggle.checked;
+        if (notificationsEnabled && online) {
+          events.filter(event => event.status === "failed").forEach(event => attemptDelivery(event.id));
+          showToast("Notifications enabled. Retrying failed updates.");
+        } else if (!notificationsEnabled) {
+          showToast("Notifications disabled. New updates will not be confirmed.");
+        }
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
