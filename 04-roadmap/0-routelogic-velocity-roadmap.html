@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RouteLogic Velocity — Roadmap</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #64748b;
+      --border: #dce5ef;
+      --canvas: #f3f6fa;
+      --high-high: #7440a5;
+      --low-high: #a35b14;
+      --low-low: #527088;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, sans-serif;
+    }
+    main { max-width: 1440px; margin: auto; padding: 48px 24px; }
+    .eyebrow {
+      color: #157e91;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 8px 0; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; }
+    .intro { max-width: 700px; color: var(--muted); }
+    .team {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: white;
+      font-weight: 600;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: 14px;
+      margin: 32px 0 20px;
+    }
+    label { display: grid; gap: 5px; font-size: .8rem; font-weight: 700; }
+    input, select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #cbd6e2;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+    input { width: min(320px, 85vw); }
+    input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #51b8c5;
+      outline-offset: 2px;
+    }
+    .results { margin: 0 0 2px auto; color: var(--muted); font-size: .85rem; }
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .lane {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      background: #eaf0f6;
+    }
+    .now { --accent: #088c96; }
+    .next { --accent: #5275c7; }
+    .later { --accent: #8292a7; }
+    .lane-header { display: flex; justify-content: space-between; gap: 12px; }
+    .lane h2 { margin: 0; font-size: .9rem; letter-spacing: .09em; }
+    .lane-subtitle { margin: 3px 0 16px; color: var(--muted); font-size: .85rem; }
+    .count {
+      align-self: start;
+      min-width: 26px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: white;
+      color: var(--muted);
+      text-align: center;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .cards { display: grid; gap: 12px; align-content: start; }
+    .card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      box-shadow: 0 2px 6px #17243b08;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .id { color: #718198; font-size: .75rem; font-weight: 800; }
+    .card p { margin: 0 0 14px; color: #52647a; font-size: .9rem; }
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+    .high-high { background: #f1e8fa; color: var(--high-high); }
+    .low-high { background: #fff1dd; color: var(--low-high); }
+    .low-low { background: #eaf0f4; color: var(--low-low); }
+    .cut-list {
+      margin-top: 24px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+    }
+    summary { cursor: pointer; font-size: 1.05rem; font-weight: 750; }
+    .cut-list > p { color: var(--muted); font-size: .88rem; }
+    .cut-list .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cut-list .card { background: #f8fafc; box-shadow: none; }
+    .legend { margin-top: 22px; color: var(--muted); font-size: .8rem; }
+    .legend .badge { margin: 4px 6px 4px 0; }
+    .empty { margin: 0; color: var(--muted); font-size: .85rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 850px) {
+      .board { grid-template-columns: 1fr; }
+      .cut-list .cards { grid-template-columns: 1fr; }
+      .results { width: 100%; margin-left: 0; }
+    }
+    @media print {
+      body { background: white; }
+      main { padding: 0; }
+      .toolbar { display: none; }
+      .board { grid-template-columns: repeat(3, 1fr); }
+      .lane, .card, .cut-list { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Product roadmap</div>
+      <h1>RouteLogic Velocity</h1>
+      <p class="intro">A focused path toward simpler, more dependable daily operations.</p>
+      <div class="team">Team: 2 engineers · 1 designer · 1 CS lead</div>
+    </header>
+
+    <section class="toolbar" aria-label="Roadmap filters">
+      <label>
+        Search features
+        <input id="search" type="search" placeholder="Search name or rationale">
+      </label>
+      <label>
+        Value / effort
+        <select id="quadrant">
+          <option value="all">All quadrants</option>
+          <option value="high-high">High value / high effort</option>
+          <option value="low-high">Low value / high effort</option>
+          <option value="low-low">Low value / low effort</option>
+        </select>
+      </label>
+      <p id="results" class="results" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="board">
+      <section class="lane now" aria-labelledby="now-title">
+        <div class="lane-header">
+          <div>
+            <h2 id="now-title">NOW</h2>
+            <p class="lane-subtitle">Pilot · 4 weeks · 3 accounts</p>
+          </div>
+          <span class="count" aria-label="Visible features">1</span>
+        </div>
+        <div class="cards">
+          <article class="card" data-quadrant="high-high">
+            <h3><span class="id">B6</span> · Driver Alert Notifications</h3>
+            <p>Directly addresses missing route-change notifications.</p>
+            <span class="badge high-high">High value / high effort</span>
+          </article>
+          <p class="empty" hidden>No matching features.</p>
+        </div>
+      </section>
+
+      <section class="lane next" aria-labelledby="next-title">
+        <div class="lane-header">
+          <div>
+            <h2 id="next-title">NEXT</h2>
+            <p class="lane-subtitle">GA release · weeks 5–8</p>
+          </div>
+          <span class="count" aria-label="Visible features">2</span>
+        </div>
+        <div class="cards">
+          <article class="card" data-quadrant="high-high">
+            <h3><span class="id">B1</span> · One-Click Compliance Checklist</h3>
+            <p>Addresses the largest measured workflow time gap.</p>
+            <span class="badge high-high">High value / high effort</span>
+          </article>
+          <article class="card" data-quadrant="high-high">
+            <h3><span class="id">B3</span> · Shift Handoff Wizard</h3>
+            <p>Addresses a substantial handoff time gap.</p>
+            <span class="badge high-high">High value / high effort</span>
+          </article>
+          <p class="empty" hidden>No matching features.</p>
+        </div>
+      </section>
+
+      <section class="lane later" aria-labelledby="later-title">
+        <div class="lane-header">
+          <div>
+            <h2 id="later-title">LATER</h2>
+            <p class="lane-subtitle">Backlog</p>
+          </div>
+          <span class="count" aria-label="Visible features">5</span>
+        </div>
+        <div class="cards">
+          <article class="card" data-quadrant="low-high">
+            <h3><span class="id">B2</span> · Smart Daily Report Auto-Fill</h3>
+            <p>Reporting is slow, but less directly tied to route coordination.</p>
+            <span class="badge low-high">Low value / high effort</span>
+          </article>
+          <article class="card" data-quadrant="high-high">
+            <h3><span class="id">B4</span> · Mobile-First Coordinator Dashboard</h3>
+            <p>Could simplify core work, but is a broad change.</p>
+            <span class="badge high-high">High value / high effort</span>
+          </article>
+          <article class="card" data-quadrant="low-high">
+            <h3><span class="id">B8</span> · Fleet Analytics Manager View</h3>
+            <p>Manager reporting is already highly rated.</p>
+            <span class="badge low-high">Low value / high effort</span>
+          </article>
+          <article class="card" data-quadrant="low-high">
+            <h3><span class="id">B9</span> · Compliance Audit Trail Export</h3>
+            <p>Valuable for audits, but outside the immediate route-change problem.</p>
+            <span class="badge low-high">Low value / high effort</span>
+          </article>
+          <article class="card" data-quadrant="low-low">
+            <h3><span class="id">B10</span> · In-App Coordinator Training</h3>
+            <p>Training may help discovery but cannot fix delayed updates.</p>
+            <span class="badge low-low">Low value / low effort</span>
+          </article>
+          <p class="empty" hidden>No matching features.</p>
+        </div>
+      </section>
+    </div>
+
+    <details class="cut-list" open>
+      <summary>Cut List <span class="count" aria-label="Visible features">2</span></summary>
+      <p>Items deliberately excluded from the roadmap.</p>
+      <div class="cards">
+        <article class="card" data-quadrant="low-low">
+          <h3><span class="id">B5</span> · Step Progress Indicator</h3>
+          <p>Visibility alone does not resolve the underlying delays.</p>
+          <span class="badge low-low">Low value / low effort</span>
+        </article>
+        <article class="card" data-quadrant="low-high">
+          <h3><span class="id">B7</span> · Contextual AI ETA Display</h3>
+          <p>Less relevant to the immediate reliability problem.</p>
+          <span class="badge low-high">Low value / high effort</span>
+        </article>
+        <p class="empty" hidden>No matching features.</p>
+      </div>
+    </details>
+
+    <div class="legend">
+      <strong>Quadrant key:</strong>
+      <span class="badge high-high">High value / high effort</span>
+      <span class="badge low-high">Low value / high effort</span>
+      <span class="badge low-low">Low value / low effort</span>
+      <div>High value ≥ 4; low effort ≤ 2. Scores are provisional estimates.</div>
+    </div>
+  </main>
+
+  <script>
+    const search = document.getElementById('search');
+    const quadrant = document.getElementById('quadrant');
+    const groups = document.querySelectorAll('.lane, .cut-list');
+    const results = document.getElementById('results');
+
+    function filterRoadmap() {
+      const term = search.value.trim().toLowerCase();
+      let total = 0;
+
+      groups.forEach(group => {
+        let visible = 0;
+        group.querySelectorAll('.card').forEach(card => {
+          const matchesText = card.textContent.toLowerCase().includes(term);
+          const matchesQuadrant = quadrant.value === 'all' ||
+            card.dataset.quadrant === quadrant.value;
+          card.hidden = !(matchesText && matchesQuadrant);
+          if (!card.hidden) visible++;
+        });
+        group.querySelector('.count').textContent = visible;
+        group.querySelector('.empty').hidden = visible !== 0;
+        total += visible;
+      });
+
+      results.textContent = `${total} matching feature${total === 1 ? '' : 's'}`;
+    }
+
+    search.addEventListener('input', filterRoadmap);
+    quadrant.addEventListener('change', filterRoadmap);
+    filterRoadmap();
+  </script>
+</body>
+</html>
